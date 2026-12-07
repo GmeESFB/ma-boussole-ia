@@ -189,7 +189,7 @@ function linkList(links) {
 }
 
 function legend() {
-  return node('p', 'Repères : 🟢 Débutant · 🟠 Intermédiaire · 🔴 Avancé · FR / EN : langue de la ressource. Toutes les ressources sont gratuites.', 'hint');
+  return node('p', 'Repères : 🟢 Débutant · 🟠 Intermédiaire · 🔴 Avancé · FR / EN : langue de la ressource. Toutes les ressources sont gratuites. Ressources vérifiées en décembre 2026. Les outils d’IA évoluant vite, elles seront actualisées si nécessaire avant la formation d’avril 2027.', 'hint');
 }
 
 function scrollUp() {
