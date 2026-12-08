@@ -1,4 +1,4 @@
-# Ma boussole IA – Passeport V4
+# Ma boussole IA V1.04
 
 Page d'orientation pour une formation IA des personnels d'un établissement scolaire (mobilité Erasmus+, avril 2027).
 5 questions sur les pratiques réelles, puis un parcours parmi six (E1 à E3 pour les enseignants, A1 à A3 pour les autres personnels ; S'initier, Consolider, Se challenger), avec une première mission, des ressources et un code parcours.
