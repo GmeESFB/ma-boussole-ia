@@ -120,8 +120,7 @@ const questions = [
   {key: 'worry', label: "Quelle est votre principale inquiétude si vous devez utiliser l'IA ?", choices: () => [
     ['data', 'Les données confidentielles ou personnelles'], ['quality', 'La fiabilité des réponses'], ['cheat', 'La triche des élèves'],
     ['copyright', "Le droit d'auteur"], ['creations', "La réutilisation de mes créations par l'IA"], ['time', "Le temps d'apprentissage"], ['env', "L'impact environnemental"], ['none', 'Aucune']
-  ]},
-  {key: 'real', label: "Que souhaiteriez-vous faire avec l'IA ?", hint: 'Facultatif. Sans nom ni donnée personnelle. Ce texte reste sur votre écran : il n’est ni enregistré ni transmis.', free: true}
+  ]}
 ];
 
 const WORRY_TIPS = {
@@ -197,7 +196,7 @@ function render() {
   if (step === -1) {
     app.append(
       node('h2', 'Bienvenue'),
-      node('p', "6 questions, environ 3 minutes, pour recevoir votre parcours, une première mission et des ressources. Ce n'est pas un test : il n'y a ni bonne ni mauvaise réponse, décrivez simplement ce que vous faites aujourd'hui."),
+      node('p', "5 questions, environ 2 minutes, pour recevoir votre parcours, une première mission et des ressources. Ce n'est pas un test : il n'y a ni bonne ni mauvaise réponse, décrivez simplement ce que vous faites aujourd'hui."),
       node('p', "Vos réponses restent dans votre navigateur : rien n'est enregistré ni envoyé automatiquement. À la fin, vous recevez un code parcours à indiquer lors de votre inscription aux ateliers d'avril."),
       button('Commencer', () => { step = 0; render(); }),
       button('Voir tous les parcours', showLibrary, 'light')
@@ -310,12 +309,6 @@ function showResult() {
   }
 
   app.append(node('p', WORRY_TIPS[a.worry], 'notice'));
-
-  if (a.real) {
-    const r = node('div', undefined, 'box');
-    r.append(node('strong', "Ce que vous souhaitez faire avec l'IA"), node('p', a.real));
-    app.append(r);
-  }
 
   const tools = node('div', undefined, 'noprint');
   tools.append(

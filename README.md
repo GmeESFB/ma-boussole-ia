@@ -1,7 +1,7 @@
 # Ma boussole IA – Passeport V4
 
 Page d'orientation pour une formation IA des personnels d'un établissement scolaire (mobilité Erasmus+, avril 2027).
-6 questions (dont 1 facultative) sur les pratiques réelles, puis un parcours parmi six (E1 à E3 pour les enseignants, A1 à A3 pour les autres personnels ; S'initier, Consolider, Se challenger), avec une première mission, des ressources et un code parcours.
+5 questions sur les pratiques réelles, puis un parcours parmi six (E1 à E3 pour les enseignants, A1 à A3 pour les autres personnels ; S'initier, Consolider, Se challenger), avec une première mission, des ressources et un code parcours.
 
 ## Publication gratuite
 Publier `index.html` et `app.js` à la racine d'un dépôt GitHub public, puis Settings > Pages > Deploy from a branch > main > /(root).
