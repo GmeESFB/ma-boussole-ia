@@ -1,7 +1,6 @@
 'use strict';
 
 // CONFIGURATION avant publication
-const ORGANIZER_EMAIL = ''; // adresse de l'organisateur pour le bouton « Ouvrir ma messagerie » (laisser vide pour le masquer)
 const LIBRARY_EXTRA_URL = ''; // lien vers les ressources Training Studio (PDF, page) une fois créées (laisser vide pour le masquer)
 
 // RESSOURCES
@@ -122,8 +121,7 @@ const questions = [
     ['data', 'Les données confidentielles ou personnelles'], ['quality', 'La fiabilité des réponses'], ['cheat', 'La triche des élèves'],
     ['copyright', "Le droit d'auteur"], ['creations', "La réutilisation de mes créations par l'IA"], ['time', "Le temps d'apprentissage"], ['env', "L'impact environnemental"], ['none', 'Aucune']
   ]},
-  {key: 'real', label: "Que souhaiteriez-vous faire avec l'IA ?", hint: 'Facultatif. Sans nom ni donnée personnelle. Ce texte reste sur votre écran : il ne sera transmis que si vous choisissez de le partager.', free: true},
-  {key: 'expect', label: "Qu'attendez-vous d'apprendre avec cette formation sur l'IA, après celle de l'an passé ?", hint: 'Facultatif. Ce texte reste lui aussi sur votre écran, sauf si vous choisissez de le partager.', free: true}
+  {key: 'real', label: "Que souhaiteriez-vous faire avec l'IA ?", hint: 'Facultatif. Sans nom ni donnée personnelle. Ce texte reste sur votre écran : il n’est ni enregistré ni transmis.', free: true}
 ];
 
 const WORRY_TIPS = {
@@ -152,11 +150,6 @@ function button(text, fn, cls) {
   b.type = 'button';
   b.onclick = fn;
   return b;
-}
-
-function label(q, v) {
-  const c = q.choices().find(c => c[0] === v);
-  return c ? c[1] : '';
 }
 
 function code() {
@@ -204,7 +197,7 @@ function render() {
   if (step === -1) {
     app.append(
       node('h2', 'Bienvenue'),
-      node('p', "7 questions, environ 3 minutes, pour recevoir votre parcours, une première mission et des ressources. Ce n'est pas un test : il n'y a ni bonne ni mauvaise réponse, décrivez simplement ce que vous faites aujourd'hui."),
+      node('p', "6 questions, environ 3 minutes, pour recevoir votre parcours, une première mission et des ressources. Ce n'est pas un test : il n'y a ni bonne ni mauvaise réponse, décrivez simplement ce que vous faites aujourd'hui."),
       node('p', "Vos réponses restent dans votre navigateur : rien n'est enregistré ni envoyé automatiquement. À la fin, vous recevez un code parcours à indiquer lors de votre inscription aux ateliers d'avril."),
       button('Commencer', () => { step = 0; render(); }),
       button('Voir tous les parcours', showLibrary, 'light')
@@ -324,20 +317,12 @@ function showResult() {
     app.append(r);
   }
 
-  if (a.expect) {
-    const r = node('div', undefined, 'box');
-    r.append(node('strong', 'Vos attentes pour la formation'), node('p', a.expect));
-    app.append(r);
-  }
-
   const tools = node('div', undefined, 'noprint');
   tools.append(
     button('🖨️ Enregistrer mon passeport en PDF', () => window.print()),
     button('📚 Voir tous les parcours', showLibrary, 'light')
   );
   app.append(tools);
-
-  shareSection(c);
 
   app.append(button('↺ Recommencer', () => {
     Object.keys(a).forEach(k => delete a[k]);
@@ -381,83 +366,6 @@ function showLibrary() {
   back.classList.add('noprint');
   app.append(back);
   scrollUp();
-}
-
-function shareSection(c) {
-  const section = node('section', undefined, 'noprint');
-  section.append(
-    node('h3', '📨 Partager mes besoins (facultatif)'),
-    node('p', "Rien n'est envoyé automatiquement. Vous pouvez préparer un message récapitulatif, le relire, le modifier et décider vous-même de l'envoyer.")
-  );
-
-  const lab = node('label'), consent = node('input');
-  consent.type = 'checkbox';
-  lab.append(consent, document.createTextNode(" Je souhaite préparer un message avec mes réponses pour l'organisateur."));
-
-  const prepare = button('Préparer mon message', () => prepareMessage(c, section));
-  prepare.disabled = true;
-
-  consent.onchange = () => {
-    prepare.disabled = !consent.checked;
-    if (!consent.checked) {
-      const o = section.querySelector('#share');
-      if (o) o.remove();
-    }
-  };
-
-  const wrap = node('div');
-  wrap.append(prepare);
-  section.append(lab, wrap);
-  app.append(section);
-}
-
-function prepareMessage(c, section) {
-  const old = section.querySelector('#share');
-  if (old) old.remove();
-
-  const box = node('div', undefined, 'box');
-  box.id = 'share';
-
-  const lines = [
-    `Code parcours : ${c} (${FICHES[c].pub}, ${LEVELS[Number(c[1]) - 1]})`,
-    ...questions.slice(1, 5).map(q => `${q.label} ${label(q, a[q.key])}`),
-    `Ce que je souhaite faire avec l'IA : ${a.real || '[à compléter]'}`,
-    `Mes attentes pour la formation : ${a.expect || '[à compléter]'}`
-  ];
-
-  box.append(node('p', 'Voici le message proposé. Ne le signez que si vous acceptez que vos réponses soient associées à votre nom.'));
-
-  const area = node('textarea');
-  area.rows = 12;
-  area.value = "Bonjour,\n\nVoici mes besoins pour préparer la formation IA d'avril :\n\n" + lines.join('\n') + '\n\nCordialement';
-  box.append(area);
-
-  const status = node('p');
-  status.setAttribute('role', 'status');
-
-  box.append(button('Copier le message', async () => {
-    try {
-      await navigator.clipboard.writeText(area.value);
-      status.textContent = 'Message copié. Aucun envoi effectué.';
-    } catch {
-      area.focus();
-      area.select();
-      status.textContent = 'Sélectionnez le texte et copiez-le manuellement.';
-    }
-  }));
-
-  if (ORGANIZER_EMAIL) {
-    box.append(button('Ouvrir ma messagerie', () => {
-      location.href = 'mailto:' + ORGANIZER_EMAIL +
-        '?subject=' + encodeURIComponent('Ma boussole IA · ' + c) +
-        '&body=' + encodeURIComponent(area.value);
-    }));
-  } else {
-    box.append(node('small', "Adresse de l'organisateur non configurée : copiez le message et choisissez vous-même le destinataire."));
-  }
-
-  box.append(status);
-  section.append(box);
 }
 
 render();
