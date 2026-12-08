@@ -114,19 +114,21 @@ const questions = [
     ['0', 'Jamais'], ['1', '1 à 2 fois'], ['2', 'Chaque semaine'], ['3', 'Presque tous les jours']
   ]},
   {key: 'usage', label: "Quand vous utilisez une IA pour votre travail, c'est le plus souvent pour...", hint: 'Si plusieurs réponses vous correspondent, choisissez ce que vous faites le plus souvent.', choices: () => USAGE[a.pub || 'E']},
-  {key: 'task', label: 'Quelle tâche aimeriez-vous alléger en priorité ?', choices: () => [
+  {key: 'task', label: "Quelle tâche aimeriez-vous alléger en priorité grâce à l'utilisation de l'IA ?", choices: () => [
     ['prep', 'Préparer un cours ou un support'], ['eval', 'Corriger ou évaluer'], ['mail', 'Rédiger un courrier ou un courriel'],
     ['cr', 'Faire un compte rendu'], ['fam', 'Communiquer avec les familles'], ['data', 'Organiser ou suivre des données'], ['other', 'Autre']
   ]},
-  {key: 'worry', label: 'Quelle est votre principale inquiétude ?', choices: () => [
-    ['data', 'Les données des élèves'], ['quality', 'La fiabilité des réponses'], ['cheat', 'La triche des élèves'],
-    ['copyright', "Le droit d'auteur"], ['time', "Le temps d'apprentissage"], ['env', "L'impact environnemental"], ['none', 'Aucune']
+  {key: 'worry', label: "Quelle est votre principale inquiétude si vous devez utiliser l'IA ?", choices: () => [
+    ['data', 'Les données confidentielles ou personnelles'], ['quality', 'La fiabilité des réponses'], ['cheat', 'La triche des élèves'],
+    ['copyright', "Le droit d'auteur"], ['creations', "La réutilisation de mes créations par l'IA"], ['time', "Le temps d'apprentissage"], ['env', "L'impact environnemental"], ['none', 'Aucune']
   ]},
-  {key: 'real', label: "Quelle tâche réelle aimeriez-vous confier à l'IA pendant la formation ?", hint: 'Facultatif. Sans nom ni donnée personnelle. Ce texte reste sur votre écran : il ne sera transmis que si vous choisissez de le partager.', free: true}
+  {key: 'real', label: "Que souhaiteriez-vous faire avec l'IA ?", hint: 'Facultatif. Sans nom ni donnée personnelle. Ce texte reste sur votre écran : il ne sera transmis que si vous choisissez de le partager.', free: true},
+  {key: 'expect', label: "Qu'attendez-vous d'apprendre avec cette formation sur l'IA, après celle de l'an passé ?", hint: 'Facultatif. Ce texte reste lui aussi sur votre écran, sauf si vous choisissez de le partager.', free: true}
 ];
 
 const WORRY_TIPS = {
-  data: "Votre vigilance est la bonne : ne saisissez jamais de nom, de note ou de situation d'élève. Travaillez sur des exemples fictifs ou anonymisés.",
+  data: "Votre vigilance est la bonne : ne saisissez jamais de donnée confidentielle ou personnelle (nom, note, situation d'un élève ou d'un collègue). Travaillez sur des exemples fictifs ou anonymisés.",
+  creations: "Question légitime : certains outils peuvent réutiliser ce que vous y déposez pour s'entraîner. Vérifiez les paramètres de confidentialité de l'outil (souvent une option pour désactiver l'utilisation de vos contenus) et ne déposez que ce que vous acceptez de partager. Ce point sera abordé en atelier.",
   quality: "Gardez le réflexe de vérifier : l'IA peut se tromper avec assurance. Contrôlez chaque fait important à partir d'une source fiable.",
   cheat: 'Ce sujet sera traité en atelier : comment concevoir des activités où l’IA aide à apprendre au lieu de remplacer le travail.',
   copyright: "Citez vos sources et vérifiez les droits des images et des textes que vous réutilisez : ce point sera abordé en atelier.",
@@ -202,6 +204,7 @@ function render() {
   if (step === -1) {
     app.append(
       node('h2', 'Bienvenue'),
+      node('p', "7 questions, environ 3 minutes, pour recevoir votre parcours, une première mission et des ressources. Ce n'est pas un test : il n'y a ni bonne ni mauvaise réponse, décrivez simplement ce que vous faites aujourd'hui."),
       node('p', "Vos réponses restent dans votre navigateur : rien n'est enregistré ni envoyé automatiquement. À la fin, vous recevez un code parcours à indiquer lors de votre inscription aux ateliers d'avril."),
       button('Commencer', () => { step = 0; render(); }),
       button('Voir tous les parcours', showLibrary, 'light')
@@ -221,7 +224,7 @@ function render() {
   let area;
   const next = button(step === questions.length - 1 ? 'Voir mon parcours →' : 'Continuer →', () => {
     if (q.free) {
-      a.real = area.value.trim();
+      a[q.key] = area.value.trim();
     } else {
       const v = f.querySelector('input:checked');
       if (!v) return;
@@ -235,7 +238,7 @@ function render() {
   if (q.free) {
     area = node('textarea');
     area.rows = 4;
-    area.value = a.real || '';
+    area.value = a[q.key] || '';
     area.setAttribute('aria-label', q.label);
     area.maxLength = 500;
     f.append(area);
@@ -260,7 +263,7 @@ function render() {
   }
 
   app.append(f, button('← Retour', () => {
-    if (q.free) a.real = area.value.trim();
+    if (q.free) a[q.key] = area.value.trim();
     step--;
     render();
   }, 'light'), next);
@@ -317,7 +320,13 @@ function showResult() {
 
   if (a.real) {
     const r = node('div', undefined, 'box');
-    r.append(node('strong', 'À apporter en avril'), node('p', a.real));
+    r.append(node('strong', "Ce que vous souhaitez faire avec l'IA"), node('p', a.real));
+    app.append(r);
+  }
+
+  if (a.expect) {
+    const r = node('div', undefined, 'box');
+    r.append(node('strong', 'Vos attentes pour la formation'), node('p', a.expect));
     app.append(r);
   }
 
@@ -412,7 +421,8 @@ function prepareMessage(c, section) {
   const lines = [
     `Code parcours : ${c} (${FICHES[c].pub}, ${LEVELS[Number(c[1]) - 1]})`,
     ...questions.slice(1, 5).map(q => `${q.label} ${label(q, a[q.key])}`),
-    `Tâche réelle à apporter : ${a.real || '[à compléter]'}`
+    `Ce que je souhaite faire avec l'IA : ${a.real || '[à compléter]'}`,
+    `Mes attentes pour la formation : ${a.expect || '[à compléter]'}`
   ];
 
   box.append(node('p', 'Voici le message proposé. Ne le signez que si vous acceptez que vos réponses soient associées à votre nom.'));
